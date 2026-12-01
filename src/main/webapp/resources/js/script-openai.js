@@ -200,8 +200,19 @@ const postQuestionStream = (question) => {
         aiEntry.querySelector('.msg-body').appendChild(streamSpan);
         transcript.appendChild(aiEntry);
 
-        // Scroll to show the AI entry
-        transcript.scrollTop = aiEntry.offsetTop - transcript.offsetTop;
+        // Bring the start of the answer to the top of the view. While the entry is still short the
+        // browser can't scroll that far, so keep doing it as the text streams in, until the reader
+        // scrolls on their own.
+        let followAnswer = true;
+        const stopFollowing = () => { followAnswer = false; };
+        transcript.addEventListener('wheel', stopFollowing, { passive: true, once: true });
+        transcript.addEventListener('touchmove', stopFollowing, { passive: true, once: true });
+        const keepAnswerInView = () => {
+            if (followAnswer) {
+                transcript.scrollTop = aiEntry.offsetTop - transcript.offsetTop - 12;
+            }
+        };
+        keepAnswerInView();
 
         // Setup streaming markdown parser
         const smdRenderer = smd.default_renderer(streamSpan);
@@ -246,6 +257,7 @@ const postQuestionStream = (question) => {
                         // Strip [[, ]], and .md so smd doesn't misinterpret as link syntax
                         const cleanToken = eventData.replace(/\[\[/g, '').replace(/\.md\]\]/g, '').replace(/\]\]/g, '');
                         smd.parser_write(smdParser, cleanToken);
+                        keepAnswerInView();
                     } else if (eventName === 'done') {
                         try { smd.parser_end(smdParser); } catch (e) { /* safe to ignore */ }
                         try {
@@ -257,6 +269,7 @@ const postQuestionStream = (question) => {
                             enhanced = boldSourcesUsed(enhanced);
                             enhanced = cleanupClinicalTrialSources(enhanced);
                             streamSpan.innerHTML = enhanced;
+                            keepAnswerInView();
                         } catch (e) {
                             console.error('Error parsing done payload:', e);
                         }
