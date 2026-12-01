@@ -311,7 +311,7 @@ public class ChatControllerOpenAI {
         LOG.info("Using conversation ID: {}", conversationId);
 
         if (isGreeting(question.getQuestion())) {
-            return new Answer("Hello! I'm the SCGE AI Assistant. I can help with questions about gene therapy clinical trials, FDA guidance documents and FDA meeting notes. What would you like to know?");
+            return new Answer("Hello! I'm the SCGE AI Assistant. I can help with questions about gene therapy clinical trials, FDA and ICH guidance, IND templates and CTD sections, and SCGE regulatory documents such as pre-IND briefing books and FDA responses. What would you like to know?");
         }
 
         try {
@@ -400,7 +400,7 @@ public class ChatControllerOpenAI {
         if (isGreeting(question.getQuestion())) {
             streamExecutor.execute(() -> {
                 try {
-                    String greeting = "Hello! I'm the SCGE AI Assistant. I can help with questions about gene therapy clinical trials, FDA guidance documents and FDA meeting notes. What would you like to know?";
+                    String greeting = "Hello! I'm the SCGE AI Assistant. I can help with questions about gene therapy clinical trials, FDA and ICH guidance, IND templates and CTD sections, and SCGE regulatory documents such as pre-IND briefing books and FDA responses. What would you like to know?";
                     emitter.send(SseEmitter.event().name("done")
                             .data("{\"fullResponse\":\"" + escapeJson(greeting) + "\"}"));
                     emitter.complete();
