@@ -61,8 +61,9 @@ const convertNCTToLinks = (text) => {
     const nctPattern = /\b(NCT\d{8})\b/g;
 
     return text.replace(nctPattern, (match, nctId) => {
+        // Trial pages on the server the chatbot runs on (dev when run elsewhere, e.g. localhost)
         const host = window.location.hostname;
-        const baseUrl = host.includes('stage') ? 'https://stage.scge.mcw.edu' : 'https://scge.mcw.edu';
+        const baseUrl = host.endsWith('scge.mcw.edu') ? `https://${host}` : 'https://dev.scge.mcw.edu';
         const url = `${baseUrl}/platform/data/report/clinicalTrials/${nctId}`;
         return `<a href="${url}" target="_blank">${nctId}</a>`;
     });
@@ -288,6 +289,7 @@ const submitTypedText = (event) => {
     }
 
     addToTranscript("User", typedText);
+    collapseDisclaimerOnFirstQuestion();
     if (USE_STREAMING) {
         postQuestionStream(typedText);
     } else {
@@ -410,6 +412,20 @@ const initUIEvents = () => {
 };
 
 // Disclaimer toggle
+// Close the disclaimer when the first question is asked, to give the conversation more room;
+// it can still be opened again from its header
+let disclaimerAutoCollapsed = false;
+const collapseDisclaimerOnFirstQuestion = () => {
+    if (disclaimerAutoCollapsed) {
+        return;
+    }
+    disclaimerAutoCollapsed = true;
+    const disclaimer = document.getElementById('disclaimer');
+    if (disclaimer) {
+        disclaimer.classList.add('collapsed');
+    }
+};
+
 const initDisclaimer = () => {
     const disclaimer = document.getElementById('disclaimer');
     const disclaimerHeader = document.getElementById('disclaimerHeader');

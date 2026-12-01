@@ -29,7 +29,7 @@
             trialReportBase = "https://scge.mcw.edu";
             docBase = "https://scge.mcw.edu";
         } else {
-            trialReportBase = "https://scge.mcw.edu";
+            trialReportBase = "https://dev.scge.mcw.edu";
             docBase = "https://dev.scge.mcw.edu";
         }
     %>
