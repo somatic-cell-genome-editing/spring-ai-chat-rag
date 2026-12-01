@@ -19,7 +19,7 @@ const addToTranscript = (who, text) => {
 // Display name and avatar icon for each kind of message
 const ENTRY_STYLES = {
     User: { label: "You", icon: "fa-user" },
-    AI: { label: "SCGE Assistant", icon: "fa-dna" },
+    AI: { label: "SCGE", icon: "fa-dna" },
     SCGE: { label: "SCGE", icon: "fa-circle-info" }
 };
 
