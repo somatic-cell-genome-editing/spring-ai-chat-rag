@@ -692,7 +692,7 @@ public class ChatControllerOpenAI {
 
             contextBuilder.append("<document source=\"").append(escapeAttribute(filename)).append("\"");
             if (url != null) {
-                contextBuilder.append(" url=\"").append(escapeAttribute(url)).append("\"");
+                contextBuilder.append(" url=\"").append(escapeAttribute(localLink(url, request))).append("\"");
             }
             contextBuilder.append(">\n").append(doc.getContent()).append("\n</document>\n\n");
         }
@@ -721,19 +721,32 @@ public class ChatControllerOpenAI {
     }
 
     /**
-     * Pages the model may link to when it can't answer (rule 12). SCGE Platform links follow
-     * the server the chatbot runs on, like the NCT links in script-openai.js.
+     * The SCGE site of the server the chatbot runs on (dev, stage or production); dev when run
+     * elsewhere, e.g. on localhost. Same rule as the NCT links in script-openai.js.
+     */
+    private static String siteBase(HttpServletRequest request) {
+        String host = request.getServerName();
+        return host != null && host.endsWith("scge.mcw.edu") ? "https://" + host : "https://dev.scge.mcw.edu";
+    }
+
+    /**
+     * Stored links point to the server whose pipeline loaded them (stage data is copied to
+     * production); SCGE links are shown on the server the chatbot runs on.
+     */
+    private static String localLink(String url, HttpServletRequest request) {
+        return url.replaceFirst("^https?://(dev\\.|stage\\.)?scge\\.mcw\\.edu(?=/|$)", siteBase(request));
+    }
+
+    /**
+     * Pages the model may link to when it can't answer (rule 12), on the server the chatbot runs on.
      */
     private String helpfulPages(HttpServletRequest request) {
-        String platform = request.getServerName().contains("stage")
-                ? "https://stage.scge.mcw.edu/platform" : "https://scge.mcw.edu/platform";
+        String platform = siteBase(request) + "/platform";
         return "HELPFUL PAGES (for rule 12):\n"
                 + "- SCGE Gene Therapy Trial Browser (search all tracked trials): " + platform + "/data/search/ClinicalTrial\n"
                 + "- Recruiting trials in the Trial Browser: " + platform + "/data/search/ClinicalTrial?status=Recruiting\n"
                 + "- SCGE regulatory documents (pre-IND briefing books, FDA responses, program publications): " + platform + "/public/documents/regulatory\n"
                 + "- SCGE IND application templates and CTD resources: " + platform + "/data/ind/templates\n"
-                + "- SCGE IND-enabling studies for multiple disease platforms: https://scge.mcw.edu/ind-enabling-studies-multiple-disease-platforms/\n"
-                + "- SCGE platform clinical trials program: https://scge.mcw.edu/phase-2-platform-clinical-trials/\n"
                 + "- A specific trial on ClinicalTrials.gov: https://clinicaltrials.gov/study/<NCT ID>\n"
                 + "- FDA guidance document search: https://www.fda.gov/regulatory-information/search-fda-guidance-documents\n"
                 + "- IND regulations (21 CFR Part 312): https://www.ecfr.gov/current/title-21/chapter-I/subchapter-D/part-312\n";

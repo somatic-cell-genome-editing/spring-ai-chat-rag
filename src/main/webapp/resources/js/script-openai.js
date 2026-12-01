@@ -61,8 +61,9 @@ const convertNCTToLinks = (text) => {
     const nctPattern = /\b(NCT\d{8})\b/g;
 
     return text.replace(nctPattern, (match, nctId) => {
+        // Trial pages on the server the chatbot runs on (dev when run elsewhere, e.g. localhost)
         const host = window.location.hostname;
-        const baseUrl = host.includes('stage') ? 'https://stage.scge.mcw.edu' : 'https://scge.mcw.edu';
+        const baseUrl = host.endsWith('scge.mcw.edu') ? `https://${host}` : 'https://dev.scge.mcw.edu';
         const url = `${baseUrl}/platform/data/report/clinicalTrials/${nctId}`;
         return `<a href="${url}" target="_blank">${nctId}</a>`;
     });
