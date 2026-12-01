@@ -407,6 +407,13 @@ const initUIEvents = () => {
     // Welcome message
     addToTranscript("SCGE", "Welcome to SCGE Platform AI Assistant! I can answer questions about FDA guidance documents or gene therapy clinical trials.");
 
+    // Ask the question passed in the link, e.g. from the platform's "AI Mode" search button
+    const initialQuestion = (document.getElementById('chatArea').dataset.initialQuestion || '').trim();
+    if (initialQuestion) {
+        textarea.value = initialQuestion;
+        submitTypedText();
+    }
+
     const startOverBtn = document.getElementById('startOverBtn');
     startOverBtn.addEventListener('click',startOverChat);
 };
