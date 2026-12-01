@@ -16,12 +16,30 @@ const addToTranscript = (who, text) => {
     }
 };
 
+// Display name and avatar icon for each kind of message
+const ENTRY_STYLES = {
+    User: { label: "You", icon: "fa-user" },
+    AI: { label: "SCGE Assistant", icon: "fa-dna" },
+    SCGE: { label: "SCGE", icon: "fa-circle-info" }
+};
+
+const escapeHtml = (text) => String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
 const createTranscriptEntry = (who, name, text) => {
-    const modelBadge = (who === "AI") ? '<span style="background: #00a67e; color: white; padding: 2px 6px; border-radius: 10px; font-size: 0.8em; margin-left: 5px;">OpenAI</span>' : '';
-    // <div><b>${name}:</b> ${modelBadge} ${text}</div>
+    const style = ENTRY_STYLES[who] || { label: name, icon: "fa-comment" };
+    // User text is shown as typed; AI and SCGE text is already HTML
+    const body = (who === "User") ? escapeHtml(text) : text;
     return `
-    <div class="${who}Entry">
-        <div><b>${name}:</b> ${text}</div>
+    <div class="${who}Entry chat-msg">
+        <div class="msg-avatar"><i class="fa-solid ${style.icon}"></i></div>
+        <div class="msg-main">
+            <div class="msg-author">${style.label}</div>
+            <div class="msg-body">${body}</div>
+        </div>
     </div>`;
 };
 
@@ -50,18 +68,19 @@ const convertNCTToLinks = (text) => {
     });
 };
 
-// Function to convert [[filename.md]] markers to clickable PDF links
+// Function to convert [[filename]] markers to clickable document links
 const convertMdToLinks = (text) => {
-    // Pattern to match [[filename.md]] markers from backend
+    // Pattern to match [[filename]] markers from backend
     // Supports filenames with spaces, parentheses, hyphens, etc.
-    const mdPattern = /\[\[([^\]]+\.md)\]\]/g;
+    const mdPattern = /\[\[([^\]]+)\]\]/g;
 
     return text.replace(mdPattern, (match, filename) => {
         // Trim leading/trailing spaces from filename
         filename = filename.trim();
-        // Remove .md extension and add .pdf
-        const baseFilename = filename.slice(0, -3); // Remove '.md'
-        const pdfFilename = baseFilename + '.pdf';
+        // name.md is served as name.pdf; other files (e.g. report.pdf) under their own name
+        const isMd = /\.md$/i.test(filename);
+        const baseFilename = isMd ? filename.slice(0, -3) : filename;
+        const pdfFilename = isMd ? baseFilename + '.pdf' : filename;
 
         // URL encode the filename to handle spaces and special characters
         const encodedFilename = encodeURIComponent(pdfFilename);
@@ -85,10 +104,9 @@ const convertMdToLinks = (text) => {
 // Function to make "SOURCES_USED:" bold and format properly
 const boldSourcesUsed = (text) => {
     // Add line break before SOURCES_USED if it's not already on its own line
-    // Also add spaces after commas in the sources list
+    // (sources are separated by "; " - commas elsewhere in the answer are left alone)
     return text.replace(/([^\n])\s*SOURCES_USED:\s*/g, '$1<strong class="sources-label">SOURCES USED:</strong> ')
-               .replace(/SOURCES_USED:\s*/g, '<strong class="sources-label">SOURCES USED:</strong> ')
-               .replace(/,(?=\S)/g, ', '); // Add space after comma if there isn't one
+               .replace(/SOURCES_USED:\s*/g, '<strong class="sources-label">SOURCES USED:</strong> ');
 };
 
 // Function to remove "CLINICAL TRIAL" prefix from sources (handles all AI format variations)
@@ -174,13 +192,11 @@ const postQuestionStream = (question) => {
         hideTypingIndicator();
 
         // Create AI entry for streaming text
-        const aiEntry = document.createElement('div');
-        aiEntry.className = 'AIEntry';
-        const contentDiv = document.createElement('div');
-        contentDiv.innerHTML = '<b>AI:</b> ';
+        const entryHolder = document.createElement('div');
+        entryHolder.innerHTML = createTranscriptEntry("AI", "AI", "");
+        const aiEntry = entryHolder.firstElementChild;
         const streamSpan = document.createElement('span');
-        contentDiv.appendChild(streamSpan);
-        aiEntry.appendChild(contentDiv);
+        aiEntry.querySelector('.msg-body').appendChild(streamSpan);
         transcript.appendChild(aiEntry);
 
         // Scroll to show the AI entry
@@ -262,34 +278,6 @@ const postQuestionStream = (question) => {
     });
 };
 
-const processUrl = (url) => {
-    fetch(contextPath + "/process-url", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ url: url })
-    })
-        .then(res => {
-            if (!res.ok) {
-                return res.json().then(errorData => {
-                    throw new Error(errorData.error || `HTTP error! Status: ${res.status}`);
-                });
-            }
-            return res.json();
-        })
-        .then(data => {
-            document.getElementById("urlLoader").style.visibility = "hidden";
-            document.getElementById("urlModal").style.display = "none";
-            addToTranscript("SCGE", `Processed URL: ${data.url} (${data.chunkCount} chunks extracted from "${data.title}")`);
-        })
-        .catch(error => {
-            console.error('Error processing URL:', error);
-            document.getElementById("urlLoader").style.visibility = "hidden";
-            addToTranscript("SCGE", `Error processing URL: ${error.message}`);
-        });
-};
-
 // Event Handlers
 const submitTypedText = (event) => {
     const typedTextInput = document.querySelector('#userInput');
@@ -306,6 +294,7 @@ const submitTypedText = (event) => {
         postQuestion(typedText);
     }
     typedTextInput.value = '';
+    autoResizeInput(typedTextInput);
     return false;
 };
 
@@ -314,7 +303,8 @@ const startOverChat = () => {
         // Disable button during request
         const startOverBtn = document.getElementById("startOverBtn");
         startOverBtn.disabled = true;
-        startOverBtn.textContent = "Starting over...";
+        const startOverLabel = startOverBtn.querySelector('.btn-label') || startOverBtn;
+        startOverLabel.textContent = "Starting over...";
 
         fetch(contextPath + "/chat-openai/reset-memory", {
             method: "POST",
@@ -337,9 +327,15 @@ const startOverChat = () => {
             .finally(() => {
                 // Re-enable button
                 startOverBtn.disabled = false;
-                startOverBtn.textContent = "Clear memory";
+                startOverLabel.textContent = "Clear memory";
             });
     }
+};
+
+// Grow the message box with its content, up to the max-height set in CSS
+const autoResizeInput = (textarea) => {
+    textarea.style.height = 'auto';
+    textarea.style.height = textarea.scrollHeight + 'px';
 };
 
 // Initialize UI Events
@@ -350,6 +346,7 @@ const initUIEvents = () => {
 
     // Enter key in textarea
     const textarea = document.querySelector('#userInput');
+    textarea.addEventListener('input', () => autoResizeInput(textarea));
     textarea.addEventListener('keydown', e => {
         if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
@@ -372,42 +369,10 @@ const initUIEvents = () => {
         });
     }
 
-    // URL modal
-    const urlModal = document.getElementById("urlModal");
-    const openUrlModalBtn = document.getElementById("processUrl");
-    const closeUrlModalSpan = document.getElementsByClassName("closeUrlModalSpan")[0];
-    if (openUrlModalBtn) {
-        openUrlModalBtn.addEventListener('click', () => {
-            urlModal.style.display = "block";
-        });
-    }
-    if (closeUrlModalSpan) {
-        closeUrlModalSpan.addEventListener('click', () => {
-            urlModal.style.display = "none";
-        });
-    }
-
-    // URL form submission
-    const urlForm = document.getElementById("urlForm");
-    urlForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const urlInput = document.getElementById("urlInput");
-        const url = urlInput.value.trim();
-
-        if (url) {
-            document.getElementById("urlLoader").style.visibility = "visible";
-            processUrl(url);
-            urlInput.value = '';
-        }
-    });
-
     // Close modals when clicking outside
     window.addEventListener('click', (event) => {
         if (event.target === modal) {
             modal.style.display = "none";
-        }
-        if (event.target === urlModal) {
-            urlModal.style.display = "none";
         }
     });
 
@@ -436,49 +401,6 @@ const initUIEvents = () => {
             console.error('Error processing upload response:', e);
         }
     });
-    // Load Clinical Trials button
-    const loadTrialsBtn = document.getElementById("loadTrials");
-    if (loadTrialsBtn) {
-        loadTrialsBtn.addEventListener('click', () => {
-                loadTrialsBtn.disabled = true;
-                loadTrialsBtn.textContent = "Loading Trials...";
-
-                addToTranscript("SCGE", "Starting clinical trials loading process...");
-
-                fetch(contextPath + "/load-clinical-trials", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    }
-                })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.error) {
-                            addToTranscript("SCGE", `Error: ${data.error}`);
-                        } else {
-                            const message = `Clinical trials loading complete!\n` +
-                                `Total: ${data.total}\n` +
-                                `Processed: ${data.processed}\n` +
-                                `Overwritten: ${data.overwritten}\n` +
-                                `Failed: ${data.failed}`;
-
-                            addToTranscript("SCGE", message);
-
-                            if (data.failedList && data.failedList.length > 0) {
-                                addToTranscript("SCGE", `Failed trials: ${data.failedList.join(', ')}`);
-                            }
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error loading clinical trials:', error);
-                        addToTranscript("SCGE", "Error loading clinical trials: " + error.message);
-                    })
-                    .finally(() => {
-                        loadTrialsBtn.disabled = false;
-                        loadTrialsBtn.textContent = "Load Clinical Trials";
-                    });
-        });
-    }
 
     // Welcome message
     addToTranscript("SCGE", "Welcome to SCGE Platform AI Assistant! I can answer questions about FDA guidance documents or gene therapy clinical trials.");

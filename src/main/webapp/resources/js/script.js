@@ -149,34 +149,6 @@ const postQuestion = (question) => {
         });
 };
 
-const processUrl = (url) => {
-    fetch(contextPath + "/process-url", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ url: url })
-    })
-        .then(res => {
-            if (!res.ok) {
-                return res.json().then(errorData => {
-                    throw new Error(errorData.error || `HTTP error! Status: ${res.status}`);
-                });
-            }
-            return res.json();
-        })
-        .then(data => {
-            document.getElementById("urlLoader").style.visibility = "hidden";
-            document.getElementById("urlModal").style.display = "none";
-            addToTranscript("System", `Processed URL: ${data.url} (${data.chunkCount} chunks extracted from "${data.title}")`);
-        })
-        .catch(error => {
-            console.error('Error processing URL:', error);
-            document.getElementById("urlLoader").style.visibility = "hidden";
-            addToTranscript("System", `Error processing URL: ${error.message}`);
-        });
-};
-
 // Event Handlers
 const submitTypedText = (event) => {
     const typedTextInput = document.querySelector('#userInput');
@@ -220,40 +192,10 @@ const initUIEvents = () => {
         modal.style.display = "none";
     });
 
-    // URL modal
-    const urlModal = document.getElementById("urlModal");
-    const openUrlModalBtn = document.getElementById("processUrl");
-    const closeUrlModalSpan = document.getElementsByClassName("closeUrlModalSpan")[0];
-
-    openUrlModalBtn.addEventListener('click', () => {
-        urlModal.style.display = "block";
-    });
-
-    closeUrlModalSpan.addEventListener('click', () => {
-        urlModal.style.display = "none";
-    });
-
-    // URL form submission
-    const urlForm = document.getElementById("urlForm");
-    urlForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const urlInput = document.getElementById("urlInput");
-        const url = urlInput.value.trim();
-
-        if (url) {
-            document.getElementById("urlLoader").style.visibility = "visible";
-            processUrl(url);
-            urlInput.value = '';
-        }
-    });
-
     // Close modals when clicking outside
     window.addEventListener('click', (event) => {
         if (event.target === modal) {
             modal.style.display = "none";
-        }
-        if (event.target === urlModal) {
-            urlModal.style.display = "none";
         }
     });
 
