@@ -77,7 +77,8 @@
     <iframe name="hiddenUploadFrame" id="hiddenUploadFrame" style="display:none;"></iframe>
 
     <!-- Chat Area -->
-    <div id="chatArea">
+    <%-- First question from the link (/chat?q=...), HTML-escaped by ViewController --%>
+    <div id="chatArea" data-initial-question="<%= request.getAttribute("initialQuestionHtml") == null ? "" : request.getAttribute("initialQuestionHtml") %>">
         <div id="header">
 <%--            <a href="<%= chatPlatformBase %>/platform/home">--%>
 <%--                <img src="<%= chatPlatformBase %>/platform/common/images/SCGE_Platform_logo_5.jpg" alt="SCGE Platform Logo" class="header-logo"/>--%>
