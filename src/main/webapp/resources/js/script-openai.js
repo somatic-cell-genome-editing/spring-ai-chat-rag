@@ -289,6 +289,7 @@ const submitTypedText = (event) => {
     }
 
     addToTranscript("User", typedText);
+    collapseDisclaimerOnFirstQuestion();
     if (USE_STREAMING) {
         postQuestionStream(typedText);
     } else {
@@ -411,6 +412,20 @@ const initUIEvents = () => {
 };
 
 // Disclaimer toggle
+// Close the disclaimer when the first question is asked, to give the conversation more room;
+// it can still be opened again from its header
+let disclaimerAutoCollapsed = false;
+const collapseDisclaimerOnFirstQuestion = () => {
+    if (disclaimerAutoCollapsed) {
+        return;
+    }
+    disclaimerAutoCollapsed = true;
+    const disclaimer = document.getElementById('disclaimer');
+    if (disclaimer) {
+        disclaimer.classList.add('collapsed');
+    }
+};
+
 const initDisclaimer = () => {
     const disclaimer = document.getElementById('disclaimer');
     const disclaimerHeader = document.getElementById('disclaimerHeader');
