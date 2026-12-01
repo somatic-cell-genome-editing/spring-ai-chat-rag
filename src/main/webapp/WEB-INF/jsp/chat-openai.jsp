@@ -88,7 +88,7 @@
             </a>
             <div class="header-text">
                 <h2>SCGE Platform AI Assistant</h2>
-                <div class="header-subtitle">Gene therapy clinical trials &middot; FDA guidance &middot; FDA meeting notes</div>
+                <div class="header-subtitle">Gene therapy trials &middot; FDA &amp; ICH guidance &middot; IND templates &middot; SCGE regulatory documents</div>
             </div>
             <button id="startOverBtn" class="start-over-btn" title="Clear the assistant's memory of this conversation">
                 <i class="fa-solid fa-rotate-left"></i><span class="btn-label">Clear memory</span>
@@ -108,7 +108,7 @@
                 <span class="disclaimer-arrow">&#9660;</span>
             </div>
             <div id="disclaimerContent">
-                This AI chatbot has a library of knowledge limited to FDA guidance documents and gene therapy trial information updated regularly from <a href="https://clinicaltrials.gov" target="_blank">clinicaltrials.gov</a>. It's answers are restricted to these topics. Regulatory advice should be confirmed with a licensed regulatory consultant or with FDA. Nothing communicated by this chatbot should be interpreted as medical advice or replaces the advice of your doctor.
+                This AI assistant answers from a library limited to the SCGE Platform: gene therapy clinical trials in the SCGE Trial Browser (curated from <a href="https://clinicaltrials.gov" target="_blank">ClinicalTrials.gov</a>), FDA and ICH guidance documents and regulations, IND templates and resources, and SCGE regulatory documents such as pre-IND briefing books and FDA responses. Its answers are restricted to these topics and may be incomplete. Regulatory advice should be confirmed with a licensed regulatory consultant or with FDA. Nothing communicated by this chatbot should be interpreted as medical advice or replaces the advice of your doctor.
             </div>
         </div>
 

@@ -405,7 +405,7 @@ const initUIEvents = () => {
     });
 
     // Welcome message
-    addToTranscript("SCGE", "Welcome to SCGE Platform AI Assistant! I can answer questions about FDA guidance documents or gene therapy clinical trials.");
+    addToTranscript("SCGE", "Welcome to the SCGE Platform AI Assistant! I can answer questions about gene therapy clinical trials, FDA and ICH guidance, IND templates and CTD sections, and SCGE regulatory documents such as pre-IND briefing books and FDA responses.");
 
     // Ask the question passed in the link, e.g. from the platform's "AI Mode" search button
     const initialQuestion = (document.getElementById('chatArea').dataset.initialQuestion || '').trim();
