@@ -118,13 +118,6 @@
 <%--            <button id="uploadFile" class="upload-btn">Upload File</button>--%>
 <%--        </div>--%>
 <%--        <%}%>--%>
-<%--        <%if(request.getServerName().equals("localhost") || request.getServerName().equals("dev.scge.mcw.edu")){%>--%>
-        <%if(request.getServerName().equals("localhost") || SCGEContext.isDev()){%>
-
-        <div id="controls">
-            <a href="<%= contextPath %>/curation" target="_blank" class="upload-btn" style="text-decoration:none;"><i class="fas fa-cogs"></i> Curation</a>
-        </div>
-        <%}%>
         <div class="input-area">
             <div class="composer">
                 <textarea id="userInput" placeholder="Ask a question..." rows="1"></textarea>
