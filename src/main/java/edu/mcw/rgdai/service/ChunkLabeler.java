@@ -18,7 +18,7 @@ public final class ChunkLabeler {
 
     public static final String LABEL_METADATA_KEY = "chunk_label";
 
-    // "Title: ..." line written by UrlDocumentReader for clinical trial pages
+    // "Title: ..." line of clinical trial text
     private static final Pattern TITLE_LINE = Pattern.compile("(?m)^Title: (.+)$");
 
     private ChunkLabeler() {}

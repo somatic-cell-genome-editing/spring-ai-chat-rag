@@ -138,9 +138,6 @@
             <button class="action-btn bulk-delete-btn" id="bulkDeleteTrialBtn" style="display:none;">
                 <i class="fas fa-trash-alt"></i> Delete Selected
             </button>
-            <button class="action-btn load-trials-btn" id="loadTrialsBtn">
-                <i class="fas fa-download"></i> Load Clinical Trials
-            </button>
         </div>
         <div class="pagination-bar pagination-top" id="trialPaginationTop"></div>
         <div class="table-wrapper">

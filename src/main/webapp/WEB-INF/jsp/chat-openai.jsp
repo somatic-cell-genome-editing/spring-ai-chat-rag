@@ -74,21 +74,6 @@
         </div>
     </div>
 
-    <!-- URL Modal -->
-    <div id="urlModal" class="modal">
-        <div class="modal-content">
-            <span class="closeUrlModalSpan">&times;</span>
-            <h2>Process Website URL</h2>
-            <form id="urlForm">
-                <input type="url" name="url" id="urlInput" placeholder="https://example.com" required/>
-                <input type="submit" value="Process" class="submit-btn"/>
-            </form>
-            <div class="loader" id="urlLoader">
-                <div class="loading-spinner"></div>
-            </div>
-        </div>
-    </div>
-
     <iframe name="hiddenUploadFrame" id="hiddenUploadFrame" style="display:none;"></iframe>
 
     <!-- Chat Area -->
@@ -130,8 +115,6 @@
 <%--        <%if((request.getServerName().equals("localhost"))){%>--%>
 <%--        <div id="controls">--%>
 <%--            <button id="uploadFile" class="upload-btn">Upload File</button>--%>
-<%--            <button id="processUrl" class="upload-btn">Process URL</button>--%>
-<%--            <button id="loadTrials" class="upload-btn">Load Clinical Trials</button>--%>
 <%--        </div>--%>
 <%--        <%}%>--%>
 <%--        <%if(request.getServerName().equals("localhost") || request.getServerName().equals("dev.scge.mcw.edu")){%>--%>

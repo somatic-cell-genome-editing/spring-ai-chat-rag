@@ -278,34 +278,6 @@ const postQuestionStream = (question) => {
     });
 };
 
-const processUrl = (url) => {
-    fetch(contextPath + "/process-url", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ url: url })
-    })
-        .then(res => {
-            if (!res.ok) {
-                return res.json().then(errorData => {
-                    throw new Error(errorData.error || `HTTP error! Status: ${res.status}`);
-                });
-            }
-            return res.json();
-        })
-        .then(data => {
-            document.getElementById("urlLoader").style.visibility = "hidden";
-            document.getElementById("urlModal").style.display = "none";
-            addToTranscript("SCGE", `Processed URL: ${data.url} (${data.chunkCount} chunks extracted from "${data.title}")`);
-        })
-        .catch(error => {
-            console.error('Error processing URL:', error);
-            document.getElementById("urlLoader").style.visibility = "hidden";
-            addToTranscript("SCGE", `Error processing URL: ${error.message}`);
-        });
-};
-
 // Event Handlers
 const submitTypedText = (event) => {
     const typedTextInput = document.querySelector('#userInput');
@@ -397,42 +369,10 @@ const initUIEvents = () => {
         });
     }
 
-    // URL modal
-    const urlModal = document.getElementById("urlModal");
-    const openUrlModalBtn = document.getElementById("processUrl");
-    const closeUrlModalSpan = document.getElementsByClassName("closeUrlModalSpan")[0];
-    if (openUrlModalBtn) {
-        openUrlModalBtn.addEventListener('click', () => {
-            urlModal.style.display = "block";
-        });
-    }
-    if (closeUrlModalSpan) {
-        closeUrlModalSpan.addEventListener('click', () => {
-            urlModal.style.display = "none";
-        });
-    }
-
-    // URL form submission
-    const urlForm = document.getElementById("urlForm");
-    urlForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const urlInput = document.getElementById("urlInput");
-        const url = urlInput.value.trim();
-
-        if (url) {
-            document.getElementById("urlLoader").style.visibility = "visible";
-            processUrl(url);
-            urlInput.value = '';
-        }
-    });
-
     // Close modals when clicking outside
     window.addEventListener('click', (event) => {
         if (event.target === modal) {
             modal.style.display = "none";
-        }
-        if (event.target === urlModal) {
-            urlModal.style.display = "none";
         }
     });
 
@@ -461,49 +401,6 @@ const initUIEvents = () => {
             console.error('Error processing upload response:', e);
         }
     });
-    // Load Clinical Trials button
-    const loadTrialsBtn = document.getElementById("loadTrials");
-    if (loadTrialsBtn) {
-        loadTrialsBtn.addEventListener('click', () => {
-                loadTrialsBtn.disabled = true;
-                loadTrialsBtn.textContent = "Loading Trials...";
-
-                addToTranscript("SCGE", "Starting clinical trials loading process...");
-
-                fetch(contextPath + "/load-clinical-trials", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    }
-                })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.error) {
-                            addToTranscript("SCGE", `Error: ${data.error}`);
-                        } else {
-                            const message = `Clinical trials loading complete!\n` +
-                                `Total: ${data.total}\n` +
-                                `Processed: ${data.processed}\n` +
-                                `Overwritten: ${data.overwritten}\n` +
-                                `Failed: ${data.failed}`;
-
-                            addToTranscript("SCGE", message);
-
-                            if (data.failedList && data.failedList.length > 0) {
-                                addToTranscript("SCGE", `Failed trials: ${data.failedList.join(', ')}`);
-                            }
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error loading clinical trials:', error);
-                        addToTranscript("SCGE", "Error loading clinical trials: " + error.message);
-                    })
-                    .finally(() => {
-                        loadTrialsBtn.disabled = false;
-                        loadTrialsBtn.textContent = "Load Clinical Trials";
-                    });
-        });
-    }
 
     // Welcome message
     addToTranscript("SCGE", "Welcome to SCGE Platform AI Assistant! I can answer questions about FDA guidance documents or gene therapy clinical trials.");

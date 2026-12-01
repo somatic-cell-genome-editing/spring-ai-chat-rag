@@ -681,33 +681,4 @@ window.addEventListener('load', () => {
     // Bulk delete buttons
     document.getElementById('bulkDeleteDocBtn').addEventListener('click', () => confirmBulkDelete('doc'));
     document.getElementById('bulkDeleteTrialBtn').addEventListener('click', () => confirmBulkDelete('trial'));
-
-    // Load Clinical Trials button
-    document.getElementById('loadTrialsBtn').addEventListener('click', () => {
-        const btn = document.getElementById('loadTrialsBtn');
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading Trials...';
-
-        fetch(contextPath + '/load-clinical-trials', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' }
-        })
-            .then(res => res.json())
-            .then(data => {
-                if (data.error) {
-                    showToast('Error: ' + data.error, 'error');
-                } else {
-                    showToast('Clinical trials loaded: ' + data.processed + ' processed, ' + data.overwritten + ' overwritten, ' + data.failed + ' failed', 'success');
-                    refreshAll();
-                }
-            })
-            .catch(err => {
-                console.error('Error loading trials:', err);
-                showToast('Failed to load clinical trials', 'error');
-            })
-            .finally(() => {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-download"></i> Load Clinical Trials';
-            });
-    });
 });

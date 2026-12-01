@@ -264,23 +264,6 @@ body {
     transform: translateY(-1px);
 }
 
-.load-trials-btn {
-    background: linear-gradient(135deg, #059669, #047857);
-    color: white;
-}
-
-.load-trials-btn:hover {
-    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4);
-    transform: translateY(-1px);
-}
-
-.load-trials-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-}
-
 .bulk-delete-btn {
     background: linear-gradient(135deg, #dc2626, #b91c1c);
     color: white;
