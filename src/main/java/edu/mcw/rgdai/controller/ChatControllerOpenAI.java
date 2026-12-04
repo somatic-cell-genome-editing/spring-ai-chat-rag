@@ -213,6 +213,8 @@ public class ChatControllerOpenAI {
         SOURCES_USED: <semicolon-separated list>
 
         Guidelines:
+        - SOURCES_USED is the only list of sources. Do not add your own "Sources",
+          "References" or similar line or section anywhere in the answer.
         - List only the sources you actually used to answer the question.
         - Use the exact names from the source="..." attributes; for sources with a
           url="..." attribute use the Markdown link [source name](url).
