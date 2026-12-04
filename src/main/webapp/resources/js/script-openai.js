@@ -48,7 +48,7 @@ const handleResponse = (response) => {
     hideTypingIndicator();
 
     // Same order as dev server: marked first, then links
-    let enhancedAnswer = marked.parse(response.answer);
+    let enhancedAnswer = marked.parse(removeDuplicateSourceList(response.answer));
     enhancedAnswer = convertNCTToLinks(enhancedAnswer);
     enhancedAnswer = convertMdToLinks(enhancedAnswer);
     enhancedAnswer = boldSourcesUsed(enhancedAnswer);
@@ -103,6 +103,19 @@ const convertMdToLinks = (text) => {
 };
 
 // Function to make "SOURCES_USED:" bold and format properly
+// The answer ends with a SOURCES_USED line, shown as "Sources used". Sometimes the model also
+// writes its own "Sources:" / "References:" line (or a list under it); drop that one so the
+// sources are not listed twice.
+const removeDuplicateSourceList = (text) => {
+    if (!text || !/SOURCES_USED/.test(text)) {
+        return text;
+    }
+    const sourcesUsedAt = text.search(/SOURCES_USED/);
+    const body = text.substring(0, sourcesUsedAt)
+        .replace(/(^|\n)[ \t]*(\*\*|__)?(Sources?|References?)(\*\*|__)?[ \t]*:(\*\*|__)?[^\n]*(\n[ \t]*([-*•]|\d+\.)[ \t]+[^\n]*)*/gi, '$1');
+    return body.replace(/\n{3,}/g, '\n\n') + text.substring(sourcesUsedAt);
+};
+
 const boldSourcesUsed = (text) => {
     // Add line break before SOURCES_USED if it's not already on its own line
     // (sources are separated by "; " - commas elsewhere in the answer are left alone)
@@ -263,7 +276,7 @@ const postQuestionStream = (question) => {
                         try {
                             const payload = JSON.parse(eventData);
                             // Same order as dev server: marked first, then links
-                            let enhanced = marked.parse(payload.fullResponse);
+                            let enhanced = marked.parse(removeDuplicateSourceList(payload.fullResponse));
                             enhanced = convertNCTToLinks(enhanced);
                             enhanced = convertMdToLinks(enhanced);
                             enhanced = boldSourcesUsed(enhanced);
